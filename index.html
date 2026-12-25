@@ -1,1 +1,219 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escape from Reality V25</title><style>body{margin:0;background:#090b10;color:white;font:16px system-ui}canvas{width:100vw;height:100dvh;display:block}button{position:fixed;top:20px;left:20px;padding:12px}</style></head><body><canvas id="game"></canvas><button id="start">Enter facility — development prototype</button><script type="module" src="/src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no"
+  /><title>Escape from Reality / V25</title>
+  <link rel="icon" href="data:," /><style>
+    * {
+      box-sizing: border-box;
+      touch-action: none;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      background: #071011;
+      color: #eff6ed;
+      font:
+        14px Consolas,
+        monospace;
+      overflow: hidden;
+    }
+    canvas,
+    #shade,
+    #screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #shade {
+      background: radial-gradient(ellipse, transparent 35%, #02070ac9);
+      pointer-events: none;
+    }
+    #screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 7vw;
+      background: linear-gradient(90deg, #030909ee, transparent 95%);
+    }
+    h1 {
+      font: 900 clamp(42px, 8vw, 135px)/0.87 Arial;
+      letter-spacing: -0.065em;
+      margin: 0.25em 0;
+    }
+    small,
+    b {
+      color: #ffc16f;
+      letter-spacing: 3px;
+    }
+    p {
+      max-width: 450px;
+      line-height: 1.6;
+      color: #c3d2ce;
+    }
+    button {
+      font: bold 14px monospace;
+      background: #ffbc64;
+      color: #13191a;
+      border: 0;
+      padding: 16px 24px;
+      margin: 5px 5px 5px 0;
+      cursor: pointer;
+    }
+    button:hover,
+    .on {
+      background: #b1fff2;
+    }
+    #hud {
+      position: absolute;
+      top: 5%;
+      left: 4%;
+      text-shadow: 0 2px 5px black;
+    }
+    #hint {
+      position: absolute;
+      bottom: 17%;
+      width: 100%;
+      text-align: center;
+      text-shadow: 0 1px 4px black;
+    }
+    #dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #touch button {
+      position: absolute;
+      bottom: 5%;
+      right: 4%;
+      background: #132427ad;
+      color: white;
+      border: 1px solid #fff7;
+      border-radius: 50%;
+      width: 76px;
+      height: 76px;
+      padding: 0;
+    }
+    #pad {
+      position: absolute;
+      bottom: 5%;
+      left: 5%;
+      border: 2px solid #fff6;
+      border-radius: 50%;
+      width: 116px;
+      height: 116px;
+      background: radial-gradient(#fff6 20%, transparent 22%);
+    }
+    @media (max-height: 500px) {
+      #screen {
+        padding: 3vw;
+      }
+      h1 {
+        font-size: 42px;
+      }
+      p {
+        margin: 5px;
+      }
+    }
+    .brand {
+      width: 112px;
+      filter: invert(1);
+      mix-blend-mode: screen;
+      margin-left: -27px;
+    }
+    #screen {
+      display: block;
+      overflow: auto;
+      padding-top: 7vh;
+      background: linear-gradient(90deg, #040a0aef, #07101299 42%, transparent);
+    }
+    #screen small {
+      display: block;
+    }
+    #screen h1 {
+      font-size: clamp(38px, 7.4vw, 104px);
+    }
+    #screen button {
+      padding: 13px 16px;
+      font-size: 12px;
+    }
+    #screen > button:not(:first-of-type):not(.on) {
+      background: #152221ee;
+      color: #eee;
+      border: 1px solid #77908366;
+    }
+    #screen div button:not(.on) {
+      color: #eee;
+      background: #1e3033;
+    }
+    #screen button.on {
+      color: #112;
+    }
+    #screen input {
+      display: block;
+      margin: 14px;
+    }
+    #touch button:not(:first-of-type) {
+      position: static;
+      width: 56px;
+      height: 44px;
+      border-radius: 7px;
+      font-size: 11px;
+    }
+    #touch {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      text-align: right;
+    }
+    #touch > * {
+      pointer-events: auto;
+    }
+    #hud {
+      max-width: 46%;
+      font-size: 13px;
+    }
+    #hint {
+      pointer-events: none;
+      bottom: 24%;
+    }
+    @media (max-height: 510px) {
+      .brand {
+        width: 66px;
+        margin-left: -14px;
+      }
+      #screen {
+        padding-top: 3vh;
+      }
+      #screen h1 {
+        font-size: 35px;
+      }
+      #hud {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <canvas></canvas>
+  <div id="shade"></div>
+  <div id="hud" hidden></div>
+  <div id="dot" hidden></div>
+  <div id="hint"></div>
+  <div id="touch" hidden>
+    <div id="pad"></div>
+    <button>USE</button>
+  </div>
+  <section id="screen">
+    <small><img class="brand" src="/orbit.png" /> INITIALIZING SECTOR 07</small>
+  </section>
+  <script type="module" src="/src/main.js"></script>
+</html>
